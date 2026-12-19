@@ -21,7 +21,7 @@
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
     background:var(--bg); color:var(--text); font-size:16px; line-height:1.45;
-    padding-bottom:92px; -webkit-text-size-adjust:100%;
+    padding-bottom:0; -webkit-text-size-adjust:100%;
   }
   button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;background:none;color:inherit}
   input,textarea,select{font-family:inherit;font-size:16px;color:inherit}
@@ -68,7 +68,7 @@
   .syncbadge.err{background:#b3245a;border-color:#b3245a;color:#fff}
   .syncbadge.wait{background:rgba(165,180,252,.22);border-color:rgba(165,180,252,.5);color:#e7e9ff}
 
-  main{max-width:560px;margin:0 auto;padding:14px 14px 8px}
+  main{max-width:560px;margin:0 auto;padding:14px 14px calc(92px + env(safe-area-inset-bottom))}
   .card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(16,18,45,.05)}
   .card h2{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 10px;letter-spacing:-.2px}
 
@@ -134,21 +134,25 @@
   .monTotal{background:var(--soft);border-radius:14px;padding:14px;text-align:center;margin-bottom:12px}
   .monTotal b{font-size:26px;color:var(--primary-dark);letter-spacing:-.5px}
   .monTotal span{font-size:12px;color:var(--primary-dark);opacity:.8}
-  .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-  .dow{text-align:center;font-size:11px;color:#9ca3af;padding:4px 0 6px;font-weight:600}
+  .calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .dow{min-width:0;text-align:center;font-size:11px;color:#9ca3af;padding:4px 0 6px;font-weight:600}
   .dow.sun{color:#e0326e}
   .day{
-    position:relative;aspect-ratio:1/1;border-radius:12px;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:1px;font-size:13px;color:#374151;background:#fafafc;border:1px solid transparent;
+    position:relative;min-width:0;width:100%;padding:0;overflow:hidden;aspect-ratio:1/1;min-height:46px;border-radius:12px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:1px;font-size:13px;line-height:1.05;color:#374151;background:#fafafc;border:1px solid transparent;
   }
   .day.empty{background:transparent}
   .day.has{background:#eef0ff;font-weight:700;color:#2b2a6b}
+  .day.cont{background:#f6f4ff;border:1px dashed #c9c4f2;color:#3f3a7a;font-weight:600}
   .day.today{border-color:var(--primary)}
-  .day.sel{background:var(--primary);color:#fff}
-  .day.sel .marks{color:#fff}
-  .day .n{font-size:10px;color:var(--primary-dark)}
+  .day.sel,.day.cont.sel{background:var(--primary);border-color:var(--primary);color:#fff}
+  .day.sel .marks,.day.sel .contmark,.day.sel .contcorner,.day.sel .iemo,.day.sel .dnum{color:#fff}
+  .day .n{font-size:8.5px;line-height:1;color:var(--primary-dark);white-space:nowrap}
   .day.sel .n{color:#fff}
-  .day .marks{font-size:11px;letter-spacing:-1px;line-height:1;margin-top:1px}
+  .day .iemo{font-size:11.5px;line-height:1;margin-top:0}
+  .day .contmark{font-size:11px;line-height:1;font-weight:800;color:var(--primary)}
+  .day .contcorner{position:absolute;top:2px;right:3px;font-size:8px;line-height:1;font-weight:800;color:var(--primary)}
+  .day .marks{font-size:9.5px;letter-spacing:-.4px;line-height:1;margin-top:0;white-space:nowrap;max-width:100%;padding:0 2px;border-radius:4px;overflow:hidden}
   .day .ddot{position:absolute;bottom:4px;width:3px;height:3px;border-radius:50%;background:var(--primary)}
   .day.sel .ddot{background:#fff}
 
@@ -240,8 +244,8 @@
   .integrid .ib.on{background:var(--soft);border-color:var(--primary)}
   .integrid .ib.clr{width:auto;padding:0 12px;font-size:12px;font-weight:700;color:#6b7280}
   .integrid .ib.clr.on{color:var(--primary-dark)}
-  .day .iemo{font-size:11px;line-height:1;margin-top:1px}
   .rec .tm .ri{font-size:15px;margin-right:4px}
+  .spanlab{display:inline-block;font-size:11px;font-weight:700;color:var(--primary-dark);background:var(--soft);border-radius:999px;padding:3px 9px;margin-bottom:7px;line-height:1.4}
 
   /* ---------- 수정 시트 ---------- */
   #sheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center}
@@ -1023,6 +1027,30 @@ function fmtElapsed(ms){
   return `${h}:${pad(m)}`;
 }
 const recordsOn = ds => records.filter(r => dateOf(r) === ds);
+/* 종료일(YYYY-MM-DD). 종료 시각이 없으면 '' */
+const endDayOf = r => {
+  const e = r && r.end ? String(r.end).slice(0,10) : '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(e) ? e : '';
+};
+/* 이 기록이 이 날짜에 걸쳐 있는지: 시작일 + 종료가 다음 날 이후면 그 사이 모든 날 */
+function coversDay(r, ds){
+  const s = dateOf(r), e = endDayOf(r);
+  if(!s) return false;
+  if(s === ds) return true;
+  return !!e && e > s && ds > s && ds <= e;
+}
+const isMultiDay = r => { const s = dateOf(r), e = endDayOf(r); return !!(s && e && e > s); };
+const mdShort = ds => `${Number(ds.slice(5,7))}/${Number(ds.slice(8,10))}`;
+/* 그 날짜에 찍힌 투약만 (시각 없는 과거 기록의 투약은 시작일에 귀속) */
+function dosesOnDay(r, ds){
+  const out = [];
+  for(const d of dosesOf(r)){
+    const t = normDoseTime(d.time);
+    if(t){ if(t.slice(0,10) === ds) out.push(d); }
+    else if(ds === dateOf(r)) out.push(d);
+  }
+  return out;
+}
 const isOngoing = r => !!(r.start && !r.end && (Date.now() - startDT(r).getTime()) < 24*3600*1000);
 const activeRec = () => records.filter(r => isOngoing(r)).sort((a,b)=> startDT(b)-startDT(a))[0] || null;
 
@@ -1916,21 +1944,25 @@ function renderCalendar(){
   let monthCount = 0;
   for(let d=1; d<=days; d++){
     const ds = `${monthPrefix}-${pad(d)}`;
-    const list = recordsOn(ds);
-    monthCount += list.length;
-    const dayDoseN = list.reduce((n, r) => n + dosesOf(r).length, 0);
-    const med = dayDoseN > 0;
-    const per = list.some(r => r.menstruation);
+    const started = records.filter(r => dateOf(r) === ds);
+    const cont = records.filter(r => dateOf(r) !== ds && coversDay(r, ds));
+    monthCount += started.length;   // 달 통계는 기록 1건 = 1회 (연속 표시로 부풀리지 않음)
+    const dayDoseN = started.concat(cont).reduce((n, r) => n + dosesOnDay(r, ds).length, 0);
+    const per = started.some(r => r.menstruation);
+    const contOnly = !started.length && cont.length > 0;
     const cell = document.createElement('button');
     cell.type = 'button';
-    cell.className = 'day' + (list.length ? ' has' : '') + (ds === todayStr() ? ' today' : '') + (ds === selDate ? ' sel' : '');
-    let inner = `<span>${d}</span>`;
-    const marks = [med ? (dayDoseN > 1 ? '💊×' + dayDoseN : '💊') : '', per ? '🩸' : ''].filter(Boolean).join('');
-    const withInte = list.find(r => r.intensity);
-    if(list.length > 1) inner += `<span class="n">${list.length}회</span>`;
+    cell.className = 'day' + (started.length ? ' has' : '') + (contOnly ? ' cont' : '') + (started.length && cont.length ? ' hascont' : '')
+      + (ds === todayStr() ? ' today' : '') + (ds === selDate ? ' sel' : '');
+    let inner = `<span class="dnum">${d}</span>`;
+    const withInte = started.find(r => r.intensity);
+    if(started.length > 1) inner += `<span class="n">${started.length}회</span>`;
     if(withInte) inner += `<span class="iemo">${esc(withInte.intensity)}</span>`;
+    if(contOnly) inner += `<span class="contmark">↪</span>`;
+    if(started.length && cont.length) inner += `<span class="contcorner">↪</span>`;
+    const marks = [dayDoseN > 0 ? (dayDoseN > 1 ? '💊×' + dayDoseN : '💊') : '', per ? '🩸' : ''].filter(Boolean).join('');
     if(marks) inner += `<span class="marks">${marks}</span>`;
-    else if(list.length === 1 && !withInte) inner += `<span class="ddot"></span>`;
+    else if(started.length === 1 && !withInte && !contOnly) inner += `<span class="ddot"></span>`;
     cell.innerHTML = inner;
     cell.onclick = () => { selDate = (selDate === ds) ? null : ds; renderCalendar(); renderDayDetail(); };
     grid.appendChild(cell);
@@ -1941,7 +1973,7 @@ function renderCalendar(){
 function renderDayDetail(){
   const box = $('#dayDetail');
   if(!selDate){ box.innerHTML = '<div class="empty">날짜를 누르면 그날 기록이 여기에 보여.</div>'; return; }
-  const list = recordsOn(selDate);
+  const list = records.filter(r => coversDay(r, selDate));
   const [y,m,d] = selDate.split('-').map(Number);
   const wd = weekdayOf(selDate);
   let html = `<div class="dhead"><div class="dt">${y}년 ${m}월 ${d}일 (${wd}) · ${list.length}건</div>
@@ -1962,7 +1994,10 @@ function renderDayDetail(){
       if(r.weather) meta.push(`<i>${wxIcon(r.weatherCode)} ${r.weather}${(r.temperature !== null && r.temperature !== undefined) ? ' ' + r.temperature + '℃' : ''}</i>`);
       if(r.pressure !== null && r.pressure !== undefined) meta.push(`<i>${r.pressure}hPa</i>`);
       if(r.nextWeather && r.nextWeather.weather) meta.push(`<i>${esc(nxLabel(r.nextWeather, true))}</i>`);
+      const spanLab = isMultiDay(r)
+        ? `<div class="spanlab">↪ ${mdShort(dateOf(r))} → ${mdShort(endDayOf(r))} 이어진 기록</div>` : '';
       html += `<div class="rec" data-rec="${r.id}">
+        ${spanLab}
         <div class="top">
           <div class="tm">${r.intensity ? `<span class="ri">${esc(r.intensity)}</span>` : ''}${s ? hhmm(s) + (e ? ' ~ ' + hhmm(e) : '') : '시간 미기록'}</div>
           <button class="del" data-del="${r.id}" type="button">삭제</button>
