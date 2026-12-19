@@ -269,7 +269,7 @@
   .card h2.h2flex{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
   .card h2 .cur{font-size:12px;font-weight:700;letter-spacing:0}
   .taglist{display:flex;flex-wrap:wrap;gap:6px}
-  .tag{display:inline-flex;align-items:center;gap:4px;padding:8px 12px;border-radius:999px;background:#f4f5fa;border:2px solid transparent;font-size:13px;font-weight:600;color:#4b5563;transition:.12s}
+  .tag{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:8px 12px;border-radius:999px;background:#f4f5fa;border:2px solid transparent;font-size:13px;font-weight:600;line-height:1.35;text-align:center;color:#4b5563;word-break:keep-all;overflow-wrap:anywhere;transition:.12s}
   .tag.on{background:var(--amber-soft);border-color:#e6c06a;color:#8a5a12}
   .tag.add{border:1px dashed #cfd3e0;background:#fff;color:var(--primary)}
   .addtag{display:flex;gap:6px;margin-top:9px}
@@ -1267,7 +1267,7 @@ const inteOf = r => (r && r.intensity) || '';
 
 /* 유발 요인 · 약 종류/약효 (없는 과거 기록은 빈 값으로 다룬다) */
 const TRIGGERS = ['수면부족','스트레스','카페인','음주','날씨·기압','피로·과로','공복·탈수','화면·빛','소리·냄새','운동','생리'];
-const MEDS = ['타이레놀','이부프로펜','나프록센','트립탄'];
+const MEDS = ['타이레놀','이부프로펜','나프록센','트립탄','크래밍정+울트라셋정+맥페란정'];
 const EFFECTS = ['잘 들음','조금 들음','안 들음'];
 const listOf = v => Array.isArray(v)
   ? v.map(x => String(x == null ? '' : x).trim()).filter(Boolean)
