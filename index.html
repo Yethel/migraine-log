@@ -295,6 +295,26 @@
   .rec .meta i.trg{background:var(--amber-soft);color:#8a5a12}
   .litem .lmeta i.trg{background:var(--amber-soft);color:#8a5a12}
 
+  /* ---------- 다중 투약 ---------- */
+  .doselist{display:flex;flex-direction:column;gap:10px}
+  .dose{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fcfcfe}
+  .dose .sublb{margin-top:9px}
+  .dose .sublb.first{margin-top:2px}
+  .dosehead{display:flex;align-items:center;gap:8px}
+  .doseno{font-size:12px;font-weight:800;color:var(--primary-dark);background:var(--soft);border-radius:999px;padding:4px 9px;white-space:nowrap}
+  .dosetime{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;font-size:14px;color:#1f2333;outline:none}
+  .dosex{font-size:18px;line-height:1;color:#9ca3af;padding:4px 8px;border-radius:8px}
+  .dosex:hover,.dosex:active{background:#f1f2f7;color:#b3245a}
+  .doseadd{width:100%;margin-top:10px}
+  .dosetl{margin-top:8px;border-left:2px solid #d9dcf5;padding:2px 0 2px 10px;display:flex;flex-direction:column;gap:3px}
+  .dosetl .drow{font-size:12px;color:#4b5563;line-height:1.5}
+  .dosetl .dt{font-weight:700;color:#2b2a6b;font-variant-numeric:tabular-nums}
+  .dosetl .dn{font-weight:700;color:#2b2a6b}
+  .dosetl .de{color:#6b7280}
+  .medsum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px}
+  .medsum span{font-size:12px;color:var(--muted);background:#f4f5fa;border-radius:999px;padding:5px 10px}
+  .medsum b{color:#2b2a6b;font-weight:800}
+
   /* ---------- 탭바 ---------- */
   nav.tabs{
     position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);
@@ -404,15 +424,9 @@
 
       <div class="card" id="medCard" hidden>
         <h2 class="h2flex">💊 먹은 약 <span class="cur" id="medCur" style="color:var(--muted)"></span></h2>
-        <div class="sublb first">약 종류</div>
-        <div class="taglist" id="medNameRow"></div>
-        <div class="addtag" id="medCustomRow" hidden>
-          <input type="text" id="medCustom" placeholder="약 이름 직접 입력" maxlength="20" />
-          <button id="medCustomSave" type="button">확인</button>
-        </div>
-        <div class="sublb">약효</div>
-        <div class="effrow" id="medEffRow"></div>
-        <div class="medhint">약 이름·약효는 통계의 약별 효과에 쌓여. 투약을 끄면 이 기록은 빠져.</div>
+        <div class="doselist" id="medDoseList"></div>
+        <button class="ghost sm doseadd" id="medAddBtn" type="button">＋ 투약 추가</button>
+        <div class="medhint">한 두통 텀에 투약을 여러 번 기록할 수 있어. 위의 💊 투약을 누를 때마다 지금 시각으로 1회차·2회차가 쌓이고, 시각·약·약효는 여기서 고치거나 × 로 지울 수 있어. 약 이름·약효는 통계에 복용 건마다 쌓여.</div>
       </div>
 
       <div class="memoline">
@@ -488,6 +502,7 @@
       </div>
       <div class="card">
         <h2>약 종류별 효과</h2>
+        <div class="medsum" id="medSum"></div>
         <div class="medlist" id="medStats"></div>
         <div class="legend" id="medLegend"></div>
         <div class="hint" id="medHint"></div>
@@ -546,7 +561,6 @@
     <label class="field" id="eDateWrap"><span class="lb">날짜 (시각 없이 기록)</span><input type="date" id="eDate" /></label>
     <label class="field" id="eEndWrap"><span class="lb">종료 일시</span><input type="datetime-local" id="eEnd" /></label>
     <div class="checkrow" style="gap:8px;margin-bottom:10px">
-      <label class="chip" id="eMedChip"><input type="checkbox" id="eMed" /> 💊 투약</label>
       <label class="chip blood" id="ePerChip"><input type="checkbox" id="ePer" /> 🩸 생리여부</label>
     </div>
     <div class="field"><span class="lb">두통 강도</span><div class="integrid" id="eInteRow"></div></div>
@@ -557,14 +571,10 @@
         <button id="eTrigAdd" type="button">추가</button>
       </div>
     </div>
-    <div class="field" id="eMedWrap" hidden><span class="lb">약 종류</span>
-      <div class="taglist" id="eMedNameRow"></div>
-      <div class="addtag" id="eMedCustomRow" hidden>
-        <input type="text" id="eMedCustom" placeholder="약 이름 직접 입력" maxlength="20" />
-        <button id="eMedCustomSave" type="button">확인</button>
-      </div>
-      <span class="lb" style="margin-top:12px">약효</span>
-      <div class="effrow" id="eMedEffRow"></div>
+    <div class="field" id="eMedWrap"><span class="lb">💊 투약</span>
+      <div class="doselist" id="eDoseList"></div>
+      <button class="ghost sm doseadd" id="eDoseAdd" type="button">＋ 투약 추가</button>
+      <div class="medhint">15일 저녁 → 16일 오전처럼 날짜가 다른 투약도 회차마다 시각을 따로 넣을 수 있어. 시각을 비워 두면 시각 미기록으로 저장돼.</div>
     </div>
     <label class="field"><span class="lb">메모</span><textarea id="eNote" rows="3" placeholder="예: 오후부터 아팠고 저녁에 약 먹고 나음"></textarea></label>
     <div class="wxrow">
@@ -1203,7 +1213,7 @@ function ensureTodayRecord(){
   if(t) return t;
   const rec = { id:uid(), date:todayStr(), start:null, end:null,
                 medication:false, menstruation:false,
-                triggers:[], medName:'', medEffect:'',
+                triggers:[], doses:[], medName:'', medEffect:'',
                 weather:null, temperature:null, pressure:null, note:'', source:'app' };
   upsert(rec);
   return rec;
@@ -1239,6 +1249,113 @@ const medNameOf = r => (r && typeof r.medName === 'string') ? r.medName.trim() :
 const medEffOf = r => (r && typeof r.medEffect === 'string') ? r.medEffect.trim() : '';
 const allTriggers = sel => TRIGGERS.concat(listOf(sel).filter(x => TRIGGERS.indexOf(x) < 0));
 const allMeds = sel => MEDS.concat((sel && MEDS.indexOf(sel) < 0) ? [sel] : []);
+
+/* ---------- 다중 투약(doses) ----------
+   각 복용 건: { time:'YYYY-MM-DDTHH:mm:00'(로컬, 시각 미기록은 ''), name:'타이레놀…', effect:'잘 들음|조금 들음|안 들음|' }
+   과거 기록(medication/medName/medEffect 만 있음)은 doses 없이도 1회 투약으로 목록·통계·CSV에 호환된다. */
+function normDoseTime(s){
+  if(!s) return '';
+  const str = String(s).trim();
+  const m = str.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+  if(m) return `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00`;
+  const d = new Date(str);
+  return isNaN(d) ? '' : storeLocal(d);
+}
+function doseClean(d){
+  if(!d) return null;
+  const ef = String(d.effect ?? '').trim();
+  return {
+    time: normDoseTime(d.time),
+    name: String(d.name ?? '').trim().slice(0, 20),
+    effect: EFFECTS.indexOf(ef) >= 0 ? ef : ''
+  };
+}
+function cleanDoses(list){
+  const out = [];
+  for(const raw of (Array.isArray(list) ? list : [])){
+    const d = doseClean(raw);
+    if(d && (d.time || d.name || d.effect)) out.push(d);
+  }
+  return out;
+}
+function dosesOf(r){
+  if(!r) return [];
+  if(Array.isArray(r.doses) && r.doses.length) return cleanDoses(r.doses);
+  const name = medNameOf(r), effect = medEffOf(r);
+  if(r.medication || name || effect) return [{ time: '', name, effect }];   // 과거 단일 기록 = 시각 미기록 1회차
+  return [];
+}
+const doseSortKey = d => normDoseTime(d && d.time) || '9999-99-99T99:99:99';
+/* 시간순 정렬(시각 미기록은 뒤로) — 타임라인·CSV 내역은 시간순으로 보여 준다 */
+function sortedDoses(r){
+  return dosesOf(r).map((d, i) => ({ d, i }))
+    .sort((a, b) => (doseSortKey(a.d) < doseSortKey(b.d) ? -1 : doseSortKey(a.d) > doseSortKey(b.d) ? 1 : a.i - b.i))
+    .map(x => x.d);
+}
+function doseSummary(doses){
+  const list = cleanDoses(doses);
+  const last = list[list.length - 1];
+  const lastNamed = list.filter(d => d.name).slice(-1)[0];
+  const lastEff = list.filter(d => d.effect).slice(-1)[0];
+  return {
+    medication: list.length > 0,
+    medName: (last && last.name) || (lastNamed ? lastNamed.name : ''),
+    medEffect: (last && last.effect) || (lastEff ? lastEff.effect : '')
+  };
+}
+/* 기록에 투약 목록을 쓰고 기존 단일 요약 필드도 함께 맞춘다.
+   규칙: medication = 복용 건 1개 이상, medName/medEffect = 마지막 회차의 값(비어 있으면 앞 회차의 마지막 값) */
+function setDosesOnRec(rec, doses){
+  const list = cleanDoses(doses);
+  rec.doses = list;
+  const sum = doseSummary(list);
+  rec.medication = sum.medication;
+  rec.medName = sum.medName;
+  rec.medEffect = sum.medEffect;
+  return rec;
+}
+function doseTimeLabel(time){
+  const t = normDoseTime(time);
+  if(!t) return '';
+  return `${Number(t.slice(5,7))}/${Number(t.slice(8,10))} ${t.slice(11,16)}`;
+}
+function doseTextFull(d){   // CSV 투약내역용: 2026-12-15 19:00 타이레놀(조금 들음)
+  const t = normDoseTime(d.time);
+  const ts = t ? `${t.slice(0,10)} ${t.slice(11,16)}` : '';
+  const ne = (d.name || '') + (d.effect ? `(${d.effect})` : '');
+  return [ts, ne].filter(Boolean).join(' ');
+}
+function doseListText(r){
+  return sortedDoses(r).map(doseTextFull).filter(Boolean).join(' / ');
+}
+function doseTlRow(d){
+  const tl = doseTimeLabel(d.time) || '시각 미기록';
+  const nm = d.name || '약 미기록';
+  return `<div class="drow"><span class="dt">${esc(tl)}</span> · <span class="dn">${esc(nm)}</span>${d.effect ? ` · <span class="de">${esc(d.effect)}</span>` : ''}</div>`;
+}
+/* 투약 편집 행 (기록 화면·수정 시트 공용). scope = 'rec' | 'ed' */
+function doseRowHtml(d, i, scope, customOpen){
+  const nm = d.name || '', ef = d.effect || '';
+  const names = MEDS.concat((nm && MEDS.indexOf(nm) < 0) ? [nm] : []);
+  const nameBtns = names.map(x =>
+      `<button class="tag${x === nm ? ' on' : ''}" type="button" data-act="dname" data-scope="${scope}" data-i="${i}" data-val="${esc(x)}">${esc(x)}</button>`).join('')
+    + `<button class="tag add" type="button" data-act="dcustom" data-scope="${scope}" data-i="${i}">＋ 직접 입력</button>`;
+  const effBtns = EFFECTS.map(e =>
+      `<button class="${effClass(e, ef)}" type="button" data-act="deff" data-scope="${scope}" data-i="${i}" data-val="${esc(e)}">${esc(e)}</button>`).join('');
+  const tval = toLocalValue(d.time);
+  return `<div class="dose" data-dose="${i}">
+    <div class="dosehead">
+      <span class="doseno">${i+1}회차</span>
+      <input type="datetime-local" class="dosetime" data-act="dtime" data-scope="${scope}" data-i="${i}" value="${esc(tval)}" aria-label="${i+1}회차 투약 시각" />
+      <button class="dosex" type="button" data-act="ddel" data-scope="${scope}" data-i="${i}" aria-label="${i+1}회차 투약 삭제">×</button>
+    </div>
+    <div class="sublb first">약 종류</div>
+    <div class="taglist">${nameBtns}</div>
+    ${customOpen ? `<div class="addtag"><input type="text" class="dosecustomin" placeholder="약 이름 직접 입력" maxlength="20" value="${esc(nm && MEDS.indexOf(nm) < 0 ? nm : '')}" /><button type="button" data-act="dcustomok" data-scope="${scope}" data-i="${i}">확인</button></div>` : ''}
+    <div class="sublb">약효</div>
+    <div class="effrow">${effBtns}</div>
+  </div>`;
+}
 
 function renderTagBox(box, sel, onToggle){
   if(!box) return;
@@ -1285,41 +1402,56 @@ function effClass(e, cur){
   if(e !== cur) return 'eff';
   return 'eff on' + (e === '안 들음' ? ' bad' : e === '조금 들음' ? ' mid' : '');
 }
-function setMedName(name){
-  editCurrent(rec => { rec.medName = name || ''; if(name) rec.medication = true; });
+/* ---------- 기록 화면 다중 투약 ---------- */
+let recDoseCustom = -1;
+function recTargetRec(){
+  const t = activeRec() || todayTarget() || ensureTodayRecord();
+  return records.find(r => r.id === t.id) || t;
 }
-function setMedEffect(eff){
-  editCurrent(rec => { rec.medEffect = eff || ''; if(eff) rec.medication = true; });
-}
-
 function renderMedArea(rec){
   const card = $('#medCard');
   if(!card) return;
-  card.hidden = !(rec && rec.medication);
-  if(!rec || !rec.medication) return;
-  const mn = medNameOf(rec), me = medEffOf(rec);
-  const cur = $('#medCur'); if(cur) cur.textContent = mn ? `${mn}${me ? ' · ' + me : ''}` : '';
-
-  const nameBox = $('#medNameRow');
-  nameBox.innerHTML = allMeds(mn).map(x =>
-      `<button class="tag${x === mn ? ' on' : ''}" type="button" data-medname="${esc(x)}">${esc(x)}</button>`).join('')
-    + `<button class="tag add" type="button" id="medCustomBtn">＋ 직접 입력</button>`;
-  $$('[data-medname]', nameBox).forEach(b => b.onclick = () => setMedName(b.dataset.medname === mn ? '' : b.dataset.medname));
-  const cbtn = $('#medCustomBtn');
-  if(cbtn) cbtn.onclick = () => {
-    const row = $('#medCustomRow'); row.hidden = false;
-    const inp = $('#medCustom'); inp.value = (mn && MEDS.indexOf(mn) < 0) ? mn : ''; inp.focus();
-  };
-  const cRow = $('#medCustomRow'), cInp = $('#medCustom');
-  if(mn && MEDS.indexOf(mn) < 0){ cRow.hidden = false; if(cInp.value !== mn) cInp.value = mn; }
-
-  const effBox = $('#medEffRow');
-  effBox.innerHTML = EFFECTS.map(e =>
-      `<button class="${effClass(e, me)}" type="button" data-eff="${esc(e)}">${esc(e)}</button>`).join('');
-  $$('[data-eff]', effBox).forEach(b => b.onclick = () => {
-    const v = b.dataset.eff;
-    setMedEffect(v === me ? '' : v);
-  });
+  const doses = dosesOf(rec);
+  card.hidden = !doses.length;
+  if(!doses.length){ recDoseCustom = -1; return; }
+  const cur = $('#medCur'); if(cur) cur.textContent = `${doses.length}회 복용`;
+  const box = $('#medDoseList');
+  if(box){
+    const custom = (recDoseCustom >= 0 && recDoseCustom < doses.length) ? recDoseCustom : -1;
+    box.innerHTML = doses.map((d, i) => doseRowHtml(d, i, 'rec', i === custom)).join('');
+  }
+  const add = $('#medAddBtn');
+  if(add) add.onclick = () => addDoseCurrent();
+}
+function mutateCurrentDose(i, mut){
+  const rec = recTargetRec();
+  const doses = dosesOf(rec).map(d => Object.assign({}, d));
+  if(!doses[i]) return;
+  mut(doses[i]);
+  setDosesOnRec(rec, doses);
+  upsert(rec); renderAll();
+}
+function removeCurrentDose(i){
+  const rec = recTargetRec();
+  const doses = dosesOf(rec).map(d => Object.assign({}, d));
+  if(!doses[i]) return;
+  const no = i + 1;
+  doses.splice(i, 1);
+  setDosesOnRec(rec, doses);
+  recDoseCustom = -1;
+  upsert(rec); renderAll();
+  toast(`💊 ${no}회차 투약 삭제`);
+}
+function addDoseCurrent(timeStr){
+  const rec = recTargetRec();
+  const doses = dosesOf(rec).map(d => Object.assign({}, d));
+  const t = timeStr || storeLocal(new Date());
+  doses.push({ time: t, name:'', effect:'' });
+  setDosesOnRec(rec, doses);
+  recDoseCustom = -1;
+  upsert(rec); renderAll();
+  toast(`💊 ${doses.length}회차 · ${doseTimeLabel(t)} 투약`);
+  return rec;
 }
 function renderInteRow(box, cur, onPick){
   if(!box) return;
@@ -1378,11 +1510,13 @@ function renderRecord(){
     $('#heroSub').textContent = '아플 때 큰 버튼 하나만 누르면 돼';
   }
 
-  const med = !!(target && target.medication);
+  const recDoses = dosesOf(target);
+  const med = recDoses.length > 0;
   const per = !!(target && target.menstruation);
   $('#medBtn').classList.toggle('on', med);
   $('#periodBtn').classList.toggle('on', per);
-  $('#medState').textContent = med ? '복용함' : '안 함';
+  const lastDoseT = recDoses.map(d => normDoseTime(d.time)).filter(Boolean).sort().slice(-1)[0];
+  $('#medState').textContent = med ? `${recDoses.length}회${lastDoseT ? ' · ' + lastDoseT.slice(11,16) : ''}` : '안 함';
   $('#periodState').textContent = per ? '예' : '아니오';
 
   const inteTarget = act || target;
@@ -1445,10 +1579,10 @@ async function onStart(){
   const prev = recordsOn(ds)[0];
   const rec = {
     id: uid(), date: ds, start: storeLocal(when), end: endD ? storeLocal(endD) : null,
-    medication: prev ? !!prev.medication : false,
+    medication: false,
     menstruation: prev ? !!prev.menstruation : false,
-    intensity: null, triggers: [],
-    medName: prev ? medNameOf(prev) : '', medEffect: prev ? medEffOf(prev) : '',
+    intensity: null, triggers: [], doses: [],
+    medName: '', medEffect: '',
     weather:null, weatherCode:null, temperature:null, pressure:null,
     note:'', source:'app'
   };
@@ -1485,12 +1619,9 @@ function onStop(){
   toast(`종료 저장 · ${fmtDur(durationMin(act))} 지속`);
 }
 
+/* 💊 투약 버튼: 누를 때마다 지금 시각으로 새 회차를 쌓는다 (한 두통 텀 안에서 날짜가 넘어가도 그대로) */
 function onMed(){
-  const rec = ensureTodayRecord();
-  const fresh = records.find(r => r.id === rec.id) || rec;
-  fresh.medication = !fresh.medication;
-  upsert(fresh); renderAll();
-  toast(fresh.medication ? '💊 투약 표시' : '💊 투약 해제');
+  addDoseCurrent();
 }
 function onPeriod(){
   const rec = ensureTodayRecord();
@@ -1514,7 +1645,7 @@ function onMemoSave(){
    수정 시트 (시작·종료·투약·생리·메모 전부)
    ============================================================ */
 let editId = null, editOrig = null, editWx = null, editWxStart = null, editIntensity = '';
-let editTriggers = [], editMedName = '', editMedEffect = '';
+let editTriggers = [], editDoses = [], editDoseCustom = -1;
 function renderEditInte(){
   renderInteRow($('#eInteRow'), editIntensity, value => { editIntensity = value; renderEditInte(); });
 }
@@ -1525,36 +1656,12 @@ function renderEditTrig(){
     renderEditTrig();
   });
 }
-function renderEditMed(){
-  const wrap = $('#eMedWrap');
-  if(!wrap) return;
-  const on = $('#eMed').checked;
-  wrap.hidden = !on;
-  if(!on) return;
-  const nameBox = $('#eMedNameRow');
-  nameBox.innerHTML = allMeds(editMedName).map(x =>
-      `<button class="tag${x === editMedName ? ' on' : ''}" type="button" data-emedname="${esc(x)}">${esc(x)}</button>`).join('')
-    + `<button class="tag add" type="button" id="eMedCustomBtn">＋ 직접 입력</button>`;
-  $$('[data-emedname]', nameBox).forEach(b => b.onclick = () => {
-    editMedName = (b.dataset.emedname === editMedName) ? '' : b.dataset.emedname;
-    renderEditMed();
-  });
-  const cb = $('#eMedCustomBtn');
-  if(cb) cb.onclick = () => {
-    const row = $('#eMedCustomRow'); row.hidden = false;
-    const inp = $('#eMedCustom');
-    inp.value = (editMedName && MEDS.indexOf(editMedName) < 0) ? editMedName : '';
-    inp.focus();
-  };
-  const cRow = $('#eMedCustomRow'), cInp = $('#eMedCustom');
-  if(editMedName && MEDS.indexOf(editMedName) < 0){ cRow.hidden = false; if(cInp.value !== editMedName) cInp.value = editMedName; }
-  const effBox = $('#eMedEffRow');
-  effBox.innerHTML = EFFECTS.map(e =>
-      `<button class="${effClass(e, editMedEffect)}" type="button" data-eef="${esc(e)}">${esc(e)}</button>`).join('');
-  $$('[data-eef]', effBox).forEach(b => b.onclick = () => {
-    editMedEffect = (b.dataset.eef === editMedEffect) ? '' : b.dataset.eef;
-    renderEditMed();
-  });
+/* 수정 시트의 다중 투약 목록 (시트 상태 editDoses를 편집하고 저장할 때 기록에 반영) */
+function renderEditDoses(){
+  const box = $('#eDoseList');
+  if(!box) return;
+  const custom = (editDoseCustom >= 0 && editDoseCustom < editDoses.length) ? editDoseCustom : -1;
+  box.innerHTML = editDoses.map((d, i) => doseRowHtml(d, i, 'ed', i === custom)).join('');
 }
 let startTouched = false;
 
@@ -1563,7 +1670,7 @@ function openEdit(id, presetDate){
   editId = rec ? rec.id : null;
   editOrig = rec ? JSON.parse(JSON.stringify(rec)) : null;
   const b = rec || { date: presetDate || todayStr(), start:null, end:null,
-                     medication:false, menstruation:false, triggers:[], medName:'', medEffect:'',
+                     medication:false, menstruation:false, triggers:[], doses:[], medName:'', medEffect:'',
                      weather:null, weatherCode:null, temperature:null, pressure:null, note:'' };
   editWx = { day: { weather: b.weather ?? null, weatherCode: b.weatherCode ?? null,
                     temperature: b.temperature ?? null, pressure: b.pressure ?? null },
@@ -1571,17 +1678,17 @@ function openEdit(id, presetDate){
   editWxStart = b.start || null;
   editIntensity = b.intensity || '';
   editTriggers = trigOf(b);
-  editMedName = medNameOf(b);
-  editMedEffect = medEffOf(b);
+  editDoses = dosesOf(b).map(d => Object.assign({}, d));
+  editDoseCustom = -1;
   $('#sheetTitle').textContent = rec ? '기록 수정' : '새 기록';
   $('#eStart').value = toLocalValue(b.start);
   $('#eEnd').value = toLocalValue(b.end);
   $('#eDate').value = dateOf(b) || todayStr();
-  $('#eMed').checked = !!b.medication;
   $('#ePer').checked = !!b.menstruation;
   $('#eNote').value = b.note || '';
   renderEditInte();
   renderEditTrig();
+  renderEditDoses();
   $('#eDel').hidden = !rec;
   $('#eHint').textContent = rec
     ? '시작·종료 시각을 고치면 지속시간·달력·통계가 바로 다시 계산돼.'
@@ -1595,14 +1702,13 @@ function closeSheet(){
   $('#sheet').hidden = true;
   document.body.style.overflow = '';
   editId = null; editOrig = null;
+  editDoseCustom = -1;
 }
 function syncSheetFields(){
   const hasStart = !!$('#eStart').value;
   $('#eDateWrap').hidden = hasStart;
   $('#eEndWrap').hidden = !hasStart;
-  $('#eMedChip').classList.toggle('on', $('#eMed').checked);
   $('#ePerChip').classList.toggle('on', $('#ePer').checked);
-  renderEditMed();
   syncWxBtn();
 }
 function syncWxBtn(){
@@ -1669,16 +1775,25 @@ async function saveEdit(){
   const wxDay = (!startChanged && editWx && editWx.day)
     ? editWx.day : { weather:null, weatherCode:null, temperature:null, pressure:null };
   const wxNext = startChanged ? null : ((editWx && editWx.next) || null);
+  const doseIn = [];
+  for(const raw of editDoses){
+    const d = doseClean(raw);
+    if(!d || (!d.time && !d.name && !d.effect)) continue;
+    if(raw.time && !d.time){ toast('투약 시각을 확인해 줘'); return; }
+    doseIn.push(d);
+  }
+  const medSum = doseSummary(doseIn);
   const rec = Object.assign({}, editOrig || {}, {
     id: editId || uid(),
     date, start, end,
-    medication: $('#eMed').checked,
+    medication: medSum.medication,
+    doses: doseIn,
     menstruation: $('#ePer').checked,
     note: $('#eNote').value.trim(),
     intensity: editIntensity || null,
     triggers: listOf(editTriggers),
-    medName: editMedName || '',
-    medEffect: editMedEffect || '',
+    medName: medSum.medName,
+    medEffect: medSum.medEffect,
     weather: wxDay.weather, weatherCode: wxDay.weatherCode,
     temperature: wxDay.temperature, pressure: wxDay.pressure,
     nextWeather: wxNext,
@@ -1745,8 +1860,15 @@ function renderList(){
     }
     const s = startDT(r), e = endDT(r);
     const dur = fmtDur(durationMin(r));
-    const mn = medNameOf(r), me = medEffOf(r);
-    const medTxt = r.medication ? ('💊' + (mn ? ' ' + mn : '') + (me ? ' · ' + me : '')) : '';
+    const doseList = sortedDoses(r);
+    let medTxt = '';
+    if(doseList.length >= 2){
+      const lastNamed = doseList.filter(d => d.name).slice(-1)[0];
+      medTxt = `💊 ${doseList.length}회` + (lastNamed ? ' · ' + esc(lastNamed.name) : '');
+    }else if(doseList.length === 1){
+      const d0 = doseList[0];
+      medTxt = '💊' + (d0.name ? ' ' + esc(d0.name) : '') + (d0.effect ? ' · ' + esc(d0.effect) : '');
+    }
     const marks = [medTxt, r.menstruation ? '🩸' : ''].filter(Boolean).join(' ');
     const tgs = trigOf(r);
     const wx = r.weather ? `${wxIcon(r.weatherCode)} ${r.weather}${(r.temperature !== null && r.temperature !== undefined) ? ' ' + r.temperature + '℃' : ''}` : '';
@@ -1796,13 +1918,14 @@ function renderCalendar(){
     const ds = `${monthPrefix}-${pad(d)}`;
     const list = recordsOn(ds);
     monthCount += list.length;
-    const med = list.some(r => r.medication);
+    const dayDoseN = list.reduce((n, r) => n + dosesOf(r).length, 0);
+    const med = dayDoseN > 0;
     const per = list.some(r => r.menstruation);
     const cell = document.createElement('button');
     cell.type = 'button';
     cell.className = 'day' + (list.length ? ' has' : '') + (ds === todayStr() ? ' today' : '') + (ds === selDate ? ' sel' : '');
     let inner = `<span>${d}</span>`;
-    const marks = [med ? '💊' : '', per ? '🩸' : ''].filter(Boolean).join('');
+    const marks = [med ? (dayDoseN > 1 ? '💊×' + dayDoseN : '💊') : '', per ? '🩸' : ''].filter(Boolean).join('');
     const withInte = list.find(r => r.intensity);
     if(list.length > 1) inner += `<span class="n">${list.length}회</span>`;
     if(withInte) inner += `<span class="iemo">${esc(withInte.intensity)}</span>`;
@@ -1830,11 +1953,11 @@ function renderDayDetail(){
       const s = startDT(r), e = endDT(r);
       const dur = fmtDur(durationMin(r));
       const tgs = trigOf(r);
-      const mn = medNameOf(r), me = medEffOf(r);
+      const doses = sortedDoses(r);
       const meta = [];
       if(s) meta.push(`<i>${hhmm(s)}${e ? '~' + hhmm(e) : ' · ' + endLabel(r)}</i>`);
       if(dur) meta.push(`<i>⏱ ${dur}</i>`);
-      if(r.medication) meta.push(`<i>💊${mn ? ' ' + esc(mn) : ''}${me ? ' · ' + esc(me) : ''}</i>`);
+      if(doses.length) meta.push(`<i>💊${doses.length > 1 ? ' ' + doses.length + '회' : ''}</i>`);
       if(tgs.length) meta.push(`<i class="trg">⚡ ${esc(tgs.join(' · '))}</i>`);
       if(r.weather) meta.push(`<i>${wxIcon(r.weatherCode)} ${r.weather}${(r.temperature !== null && r.temperature !== undefined) ? ' ' + r.temperature + '℃' : ''}</i>`);
       if(r.pressure !== null && r.pressure !== undefined) meta.push(`<i>${r.pressure}hPa</i>`);
@@ -1845,9 +1968,10 @@ function renderDayDetail(){
           <button class="del" data-del="${r.id}" type="button">삭제</button>
         </div>
         ${meta.length ? `<div class="meta">${meta.join('')}</div>` : ''}
+        ${doses.length ? `<div class="dosetl">${doses.map(doseTlRow).join('')}</div>` : ''}
         ${r.note ? `<div class="note">${esc(r.note)}</div>` : ''}
         <div class="tog">
-          <button data-tmed="${r.id}" class="${r.medication?'on':''}" type="button">💊 투약</button>
+          <button data-tmed="${r.id}" class="${doses.length?'on':''}" type="button">💊 투약</button>
           <button data-tper="${r.id}" class="${r.menstruation?'on blood':''}" type="button">🩸 생리</button>
           <button data-edit="${r.id}" type="button">✏️ 수정</button>
           ${r.notionUrl ? `<a href="${r.notionUrl}" target="_blank" rel="noopener" style="font-size:12px;padding:6px 10px;border-radius:999px;background:#f1f2f7;color:#6b7280;text-decoration:none">노션 원본 ↗</a>` : ''}
@@ -1860,7 +1984,9 @@ function renderDayDetail(){
   $$('[data-del]', box).forEach(b => b.onclick = () => askDelete(b.dataset.del));
   $$('[data-tmed]', box).forEach(b => b.onclick = () => {
     const r = records.find(x => x.id === b.dataset.tmed); if(!r) return;
-    r.medication = !r.medication; upsert(r); renderAll();
+    if(dosesOf(r).length) setDosesOnRec(r, []);   // 끄면 이 기록의 투약 목록을 비운다
+    else setDosesOnRec(r, [{ time: r.start ? normDoseTime(r.start) : '', name:'', effect:'' }]);
+    upsert(r); renderAll();
   });
   $$('[data-tper]', box).forEach(b => b.onclick = () => {
     const r = records.find(x => x.id === b.dataset.tper); if(!r) return;
@@ -1906,7 +2032,7 @@ function renderStats(){
   }
 
   // 비율
-  const medN = records.filter(r => r.medication).length;
+  const medN = records.filter(r => dosesOf(r).length > 0).length;
   const perN = records.filter(r => r.menstruation).length;
   $('#stMed').textContent = pctText(pct(medN, total));
   $('#stPeriod').textContent = pctText(pct(perN, total));
@@ -2004,15 +2130,24 @@ function renderStats(){
     ? `전체 ${total}건 중 ${trigRecs.length}건에 유발 요인을 남겼어 · 한 기록에 여러 개가 붙을 수 있어.`
     : '기록 화면이나 수정에서 유발 요인을 눌러 두면 여기에 순위가 쌓여.';
 
-  // 약 종류별 효과
-  const medRecs = records.filter(r => r.medication && medNameOf(r));
+  // 약 종류별 효과 (다중 투약은 복용 건마다 집계, 과거 단일 기록도 1건으로 포함)
+  const allDoses = [];
+  for(const r of records) for(const d of dosesOf(r)) allDoses.push(d);
+  const medDoseRecs = records.filter(r => dosesOf(r).length > 0);
+  const namedDoses = allDoses.filter(d => d.name);
   const byMed = {};
-  for(const r of medRecs){
-    const k = medNameOf(r), e = medEffOf(r);
+  for(const d of namedDoses){
+    const k = d.name, e = d.effect;
     if(!byMed[k]) byMed[k] = { '잘 들음':0, '조금 들음':0, '안 들음':0, none:0, total:0 };
     const o = byMed[k];
     o.total++;
     if(o[e] !== undefined) o[e]++; else o.none++;
+  }
+  const medSum = $('#medSum');
+  if(medSum){
+    medSum.innerHTML = allDoses.length
+      ? `<span>총 투약 <b>${allDoses.length}회</b></span><span>투약 건당 평균 <b>${Math.round(allDoses.length / medDoseRecs.length * 10) / 10}회</b></span>`
+      : '<span>아직 투약 기록이 없어</span>';
   }
   const mRows = Object.entries(byMed).sort((a,b) => b[1].total - a[1].total);
   const segW = (v, n) => n ? Math.round(v/n*100) : 0;
@@ -2036,9 +2171,9 @@ function renderStats(){
       + '<span><i class="dotc" style="background:#e8c063"></i>조금 들음</span>'
       + '<span><i class="dotc" style="background:#dd6b6b"></i>안 들음</span>'
     : '';
-  $('#medHint').textContent = medRecs.length
-    ? `투약 ${medRecs.length}건 중 약 이름을 적은 기록 기준 · 효과율 = (잘 들음 + 조금 들음) / 효과를 적은 기록`
-    : '💊 투약을 켜고 약 이름과 약효를 골라 두면 여기에 약별로 쌓여.';
+  $('#medHint').textContent = allDoses.length
+    ? `투약 ${allDoses.length}회(두통 ${medDoseRecs.length}건) 중 약 이름을 적은 ${namedDoses.length}회 기준 · 복용 건마다 집계 · 효과율 = (잘 들음 + 조금 들음) / 효과를 적은 복용 건`
+    : '💊 투약을 기록하고 약 이름과 약효를 골라 두면 여기에 약별로 쌓여.';
 
   $('#dataHint').textContent =
     `전체 ${total}건 · 이 기기에서 바꾼 기록 ${localCount()}건 · 평균 지속시간은 시작과 종료가 모두 있는 ${durs.length}건 기준.`;
@@ -2061,13 +2196,14 @@ function exportJSON(){
   download(`편두통기록_${todayStr()}.json`, JSON.stringify(records, null, 2), 'application/json');
 }
 function exportCSV(){
-  const head = ['날짜','시작','종료','지속(분)','강도','투약','약종류','약효','생리여부','유발요인','날씨','기온(℃)','기압(hPa)','다음날날씨','다음날강수(mm)','다음날비눈','메모'];
+  const head = ['날짜','시작','종료','지속(분)','강도','투약','약종류','약효','투약횟수','투약내역','생리여부','유발요인','날씨','기온(℃)','기압(hPa)','다음날날씨','다음날강수(mm)','다음날비눈','메모'];
   const q = v => `"${String(v ?? '').replace(/"/g,'""')}"`;
   const lines = [head.join(',')];
   for(const r of records){
     const nw = r.nextWeather || {};
+    const dl = sortedDoses(r), sm = doseSummary(dl);
     lines.push([dateOf(r), r.start?hhmm(startDT(r)):'', r.end?hhmm(endDT(r)):'',
-      durationMin(r) ?? '', r.intensity ?? '', r.medication?'O':'', medNameOf(r), medEffOf(r),
+      durationMin(r) ?? '', r.intensity ?? '', dl.length?'O':'', sm.medName, sm.medEffect, dl.length, doseListText(r),
       r.menstruation?'O':'', trigOf(r).join('; '),
       r.weather ?? '', r.temperature ?? '', r.pressure ?? '',
       nw.weather ?? '', nw.precipMm ?? '', (nw.weather ? (nw.isPrecip ? 'O' : 'X') : ''),
@@ -2084,15 +2220,18 @@ function importJSON(file){
       let n = 0;
       for(const raw of data){
         if(!raw || !raw.date) continue;
+        const impDoses = Array.isArray(raw.doses) ? cleanDoses(raw.doses) : [];
+        const impSum = doseSummary(impDoses);
         const rec = {
           id: raw.id || uid(),
           date: String(raw.date).slice(0,10),
           start: raw.start || null, end: raw.end || null,
-          medication: !!raw.medication, menstruation: !!raw.menstruation,
+          medication: impDoses.length ? impSum.medication : !!raw.medication, menstruation: !!raw.menstruation,
           intensity: raw.intensity ?? null,
           triggers: listOf(raw.triggers),
-          medName: typeof raw.medName === 'string' ? raw.medName : '',
-          medEffect: typeof raw.medEffect === 'string' ? raw.medEffect : '',
+          doses: impDoses,
+          medName: impDoses.length ? impSum.medName : (typeof raw.medName === 'string' ? raw.medName : ''),
+          medEffect: impDoses.length ? impSum.medEffect : (typeof raw.medEffect === 'string' ? raw.medEffect : ''),
           weather: raw.weather ?? null, weatherCode: raw.weatherCode ?? null,
           temperature: raw.temperature ?? null, pressure: raw.pressure ?? null,
           nextWeather: raw.nextWeather ?? null,
@@ -2277,19 +2416,97 @@ $('#activeEdit').onclick = () => { const a = activeRec(); if(a) openEdit(a.id); 
 $('#manualAdd').onclick = () => openEdit(null, todayStr());
 $('#eStart').addEventListener('input', syncSheetFields);
 $('#eStart').addEventListener('change', syncSheetFields);
-$('#eMed').addEventListener('change', syncSheetFields);
 $('#ePer').addEventListener('change', syncSheetFields);
 $('#eWxBtn').onclick = lookupEditWeather;
 $('#trigAdd').onclick = () => addCustomTrigger('#trigCustom');
 $('#trigCustom').addEventListener('keydown', e => { if(e.key === 'Enter') addCustomTrigger('#trigCustom'); });
-$('#medCustomSave').onclick = () => {
-  const v = String($('#medCustom').value || '').replace(/\s+/g, ' ').trim();
-  if(!v){ toast('약 이름을 입력해 줘'); return; }
-  if(v.length > 20){ toast('20자까지만 넣을 수 있어'); return; }
-  setMedName(v);
-  toast(`약 · ${v}`);
+/* ---------- 다중 투약 목록 이벤트 (기록 화면 'rec' / 수정 시트 'ed') ---------- */
+function bindDoseList(box, handlers){
+  if(!box) return;
+  box.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-act]');
+    if(!b || !box.contains(b)) return;
+    const fn = handlers[b.dataset.act];
+    if(fn) fn(Number(b.dataset.i), b.dataset.val || '', b);
+  });
+  box.addEventListener('change', ev => {
+    const el = ev.target.closest('[data-act="dtime"]');
+    if(!el || !handlers.time) return;
+    handlers.time(Number(el.dataset.i), el.value);
+  });
+  box.addEventListener('keydown', ev => {
+    if(ev.key !== 'Enter') return;
+    const el = ev.target.closest('.dosecustomin');
+    if(!el) return;
+    ev.preventDefault();
+    const row = el.closest('.dose');
+    const ok = row && row.querySelector('[data-act="dcustomok"]');
+    if(ok) ok.click();
+  });
+}
+bindDoseList($('#medDoseList'), {
+  dname: (i, val) => { mutateCurrentDose(i, d => { d.name = (d.name === val) ? '' : val; }); },
+  deff:  (i, val) => { mutateCurrentDose(i, d => { d.effect = (d.effect === val) ? '' : val; }); },
+  dcustom: (i) => { recDoseCustom = i; renderRecord(); },
+  dcustomok: (i, _v, btn) => {
+    const row = btn.closest('.dose');
+    const inp = row && row.querySelector('.dosecustomin');
+    const v = String(inp ? inp.value : '').replace(/\s+/g, ' ').trim();
+    if(!v){ toast('약 이름을 입력해 줘'); return; }
+    if(v.length > 20){ toast('20자까지만 넣을 수 있어'); return; }
+    recDoseCustom = -1;
+    mutateCurrentDose(i, d => { d.name = v; });
+    toast(`약 · ${v}`);
+  },
+  ddel: (i) => removeCurrentDose(i),
+  time: (i, val) => {
+    let t = '';
+    if(val){
+      const d = new Date(val);
+      if(isNaN(d)){ toast('투약 시각을 확인해 줘'); return; }
+      t = storeLocal(d);
+    }
+    mutateCurrentDose(i, d => { d.time = t; });
+  }
+});
+bindDoseList($('#eDoseList'), {
+  dname: (i, val) => { if(!editDoses[i]) return; editDoses[i].name = (editDoses[i].name === val) ? '' : val; editDoseCustom = -1; renderEditDoses(); },
+  deff:  (i, val) => { if(!editDoses[i]) return; editDoses[i].effect = (editDoses[i].effect === val) ? '' : val; renderEditDoses(); },
+  dcustom: (i) => { editDoseCustom = i; renderEditDoses(); },
+  dcustomok: (i, _v, btn) => {
+    const row = btn.closest('.dose');
+    const inp = row && row.querySelector('.dosecustomin');
+    const v = String(inp ? inp.value : '').replace(/\s+/g, ' ').trim();
+    if(!v){ toast('약 이름을 입력해 줘'); return; }
+    if(v.length > 20){ toast('20자까지만 넣을 수 있어'); return; }
+    if(editDoses[i]) editDoses[i].name = v;
+    editDoseCustom = -1; renderEditDoses();
+  },
+  ddel: (i) => { if(!editDoses[i]) return; editDoses.splice(i, 1); editDoseCustom = -1; renderEditDoses(); },
+  time: (i, val) => {
+    if(!editDoses[i]) return;
+    if(!val){ editDoses[i].time = ''; return; }
+    const d = new Date(val);
+    if(isNaN(d)){ toast('투약 시각을 확인해 줘'); return; }
+    editDoses[i].time = storeLocal(d);
+  }
+});
+$('#eDoseAdd').onclick = () => {
+  const sv = $('#eStart').value;
+  let t = '';
+  if(sv){ const sd = new Date(sv); if(!isNaN(sd)) t = storeLocal(sd); }
+  if(!t){
+    const dv = $('#eDate').value || todayStr();
+    if(dv === todayStr()) t = storeLocal(new Date());
+    else {
+      const nd = new Date(dv + 'T12:00');
+      t = isNaN(nd) ? storeLocal(new Date()) : `${dv}T12:00:00`;
+    }
+  }
+  editDoses.push({ time: t, name:'', effect:'' });
+  editDoseCustom = -1;
+  renderEditDoses();
 };
-$('#medCustom').addEventListener('keydown', e => { if(e.key === 'Enter') $('#medCustomSave').click(); });
 $('#eTrigAdd').onclick = () => {
   const el = $('#eTrigCustom');
   const v = String(el.value || '').replace(/\s+/g, ' ').trim();
@@ -2300,14 +2517,6 @@ $('#eTrigAdd').onclick = () => {
   renderEditTrig();
 };
 $('#eTrigCustom').addEventListener('keydown', e => { if(e.key === 'Enter') $('#eTrigAdd').click(); });
-$('#eMedCustomSave').onclick = () => {
-  const v = String($('#eMedCustom').value || '').replace(/\s+/g, ' ').trim();
-  if(!v){ toast('약 이름을 입력해 줘'); return; }
-  if(v.length > 20){ toast('20자까지만 넣을 수 있어'); return; }
-  editMedName = v;
-  renderEditMed();
-};
-$('#eMedCustom').addEventListener('keydown', e => { if(e.key === 'Enter') $('#eMedCustomSave').click(); });
 $('#eSave').onclick = saveEdit;
 $('#eDel').onclick = () => { if(editId) askDelete(editId); };
 $$('#sheet [data-close]').forEach(el => el.onclick = closeSheet);
